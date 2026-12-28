@@ -22,3 +22,10 @@ The project uses ES modules, so open it through a local web server (not by doubl
 
 ## Important limitations
 This prototype uses a generated fictional block layout. It is not yet the real Kanpur/Shuklaganj/Unnao street map. The motorcycle and character are simple prototype models. There are no missions, traffic AI, interiors, multiplayer, or production-grade physics yet. These need further development and verified geographic assets.
+
+
+## V2 additions
+- Switch between the motorcycle and a prototype car
+- Simple ambient traffic vehicles moving along the demo roads
+- Day/night lighting toggle
+- HUD updates for the selected vehicle
