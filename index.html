@@ -1,10 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Desi Bhaukaal — Real Map</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head>
-<body><header><div><b>DESI BHAUKAAL</b><small>REAL MAP • KANPUR – SHUKLAGANJ – UNNAO</small></div><span id="status">Loading map…</span></header>
-<main><aside><h1>Open World Map</h1><p>Explore real streets and roads from OpenStreetMap. Search a place to find and mark it.</p>
-<label>Search a place, college, road or market</label><div class="search"><input id="q" placeholder="e.g. IIT Kanpur, Shuklaganj market"><button id="find">Find</button></div><p id="msg"></p>
-<h2>Quick areas</h2><div class="quick"><button data-p="26.4499,80.3319,13">Kanpur</button><button data-p="26.4750,80.4000,15">Shuklaganj</button><button data-p="26.5470,80.4900,13">Unnao</button></div>
-<h2>Controls</h2><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move player marker</p><p>Drag map to explore · + / − to zoom</p><button id="locate">Use my device location</button><p class="note">Location access is optional. Allow it only if you want to show your current position.</p>
-</aside><section><div id="map"></div><div class="tag">REAL STREET DATA · OPENSTREETMAP</div></section></main>
-<footer>Map data © OpenStreetMap contributors. Early map prototype — not yet a finished 3D game.</footer>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script type="module" src="src/app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <title>DESI BHAUKAAL — Open World Prototype</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="rotateNotice"><div class="rotateIcon">↻</div><h2>Rotate your phone</h2><p>DESI BHAUKAAL is best played in landscape mode.</p><button id="continuePortrait">Continue anyway</button></div>
+  <div id="game">
+    <canvas id="minimap" width="180" height="180" aria-label="Minimap"></canvas>
+    <div id="brand">DESI <b>BHAUKAAL</b><small>OPEN WORLD • PROTOTYPE</small></div>
+    <div id="topRight"><div id="clock">DAY 1 · 12:00</div><div id="money">₹ 2,500</div><div id="wanted">☆ ☆ ☆ ☆ ☆</div></div>
+    <div id="mission"><span class="dot"></span><span id="missionText">Explore the city</span></div>
+    <div id="speedPanel"><strong id="speed">0</strong><span>KM/H</span><small id="vehicleLabel">ON FOOT</small></div>
+    <div id="status"><span>HEALTH</span><div class="bar"><i></i></div><span>100%</span></div>
+    <div id="joystick"><div id="stick"></div></div>
+    <div id="actions">
+      <button class="action" id="cameraBtn">CAM</button>
+      <button class="action" id="hornBtn">HORN</button>
+      <button class="action primary" id="vehicleBtn">RIDE</button>
+      <button class="action" id="jumpBtn">JUMP</button>
+    </div>
+    <div id="driveControls">
+      <button class="drive" id="brakeBtn">BRAKE</button>
+      <button class="drive accelerate" id="gasBtn">▲</button>
+    </div>
+    <div id="hint">WASD / ARROWS · E ENTER/EXIT · SPACE JUMP · DRAG TO LOOK</div>
+    <div id="loading">LOADING CITY…</div>
+  </div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
