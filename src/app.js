@@ -62,6 +62,34 @@ for(let i=0;i<8;i++){
   cabin.position.set(0,1.35,-.1);t.add(cabin);
   t.position.set((i%2?1:-1)*5,0,-180+i*48);t.userData.lane=i%2?1:-1;scene.add(t);traffic.push(t);
 }
+
+// Pedestrian NPCs: simple walkers on the demo sidewalks.
+const pedestrians=[];
+const npcMats=[0x345b9a,0x8b493c,0x47734c,0x6e4c83,0xc18a37].map(c=>new THREE.MeshStandardMaterial({color:c}));
+for(let i=0;i<14;i++){
+ const npc=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.62,3,7),npcMats[i%npcMats.length]);torso.position.y=1.05;npc.add(torso);
+ const face=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshStandardMaterial({color:0xb98261}));face.position.y=1.62;npc.add(face);
+ npc.position.set((i%2?1:-1)*(7+Math.random()*2),0,-190+i*28);
+ npc.userData={dir:i%2?1:-1,phase:Math.random()*6};scene.add(npc);pedestrians.push(npc);
+}
+// Mission checkpoints. Touch each glowing ring to complete the exploration route.
+const checkpoints=[];
+const checkpointPositions=[new THREE.Vector3(0,0,-92),new THREE.Vector3(96,0,0),new THREE.Vector3(0,0,96)];
+for(let i=0;i<checkpointPositions.length;i++){
+ const g=new THREE.Group();g.position.copy(checkpointPositions[i]);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(3,.35,10,28),new THREE.MeshStandardMaterial({color:0xffc247,emissive:0x6b3c05,emissiveIntensity:1.2}));
+ ring.rotation.x=Math.PI/2;ring.position.y=1.8;g.add(ring);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,4,8),new THREE.MeshBasicMaterial({color:0xffd15a,transparent:true,opacity:.22}));beam.position.y=2;g.add(beam);
+ scene.add(g);checkpoints.push(g);
+}
+let checkpointIndex=0;
+function updateMission(){
+ checkpoints.forEach((c,i)=>{c.visible=i===checkpointIndex});
+ document.querySelector('#missionText').textContent=checkpointIndex<checkpoints.length?`Reach checkpoint ${checkpointIndex+1} / ${checkpoints.length}`:'City tour completed!';
+}
+updateMission();
+
 let nightMode=false;
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')toggleRide();if(e.code==='Space')jump()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -100,10 +128,16 @@ function update(dt){const forward=(keys.w||keys.arrowup||joy.y<-.18)?1:((keys.s|
  document.querySelector('#speed').textContent=speed;
 }
 const map=document.querySelector('#minimap'),ctx=map.getContext('2d');
-function drawMap(){const p=riding?(activeVehicle==='car'?car.position:bike.position):player.position;ctx.clearRect(0,0,180,180);ctx.fillStyle='#344b3c';ctx.fillRect(0,0,180,180);ctx.save();ctx.translate(90,90);ctx.rotate(-heading);const scale=1.05;ctx.strokeStyle='#aeb8ba';ctx.lineWidth=7;for(let i=-5;i<=5;i++){ctx.beginPath();ctx.moveTo(i*48*scale,-150);ctx.lineTo(i*48*scale,150);ctx.stroke();ctx.beginPath();ctx.moveTo(-150,i*48*scale);ctx.lineTo(150,i*48*scale);ctx.stroke()}ctx.fillStyle='#e7d9b3';for(let x=-120;x<130;x+=24)for(let y=-120;y<130;y+=24){ctx.fillRect(x*scale-5,y*scale-5,10,10)}ctx.restore();ctx.fillStyle='#ffcf35';ctx.beginPath();ctx.moveTo(90,75);ctx.lineTo(82,98);ctx.lineTo(98,98);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 9px Arial';ctx.fillText('N',87,12)}
+function drawMap(){const p=riding?(activeVehicle==='car'?car.position:bike.position):player.position;ctx.clearRect(0,0,180,180);ctx.fillStyle='#344b3c';ctx.fillRect(0,0,180,180);ctx.save();ctx.translate(90,90);ctx.rotate(-heading);const scale=1.05;ctx.strokeStyle='#aeb8ba';ctx.lineWidth=7;for(let i=-5;i<=5;i++){ctx.beginPath();ctx.moveTo(i*48*scale,-150);ctx.lineTo(i*48*scale,150);ctx.stroke();ctx.beginPath();ctx.moveTo(-150,i*48*scale);ctx.lineTo(150,i*48*scale);ctx.stroke()}ctx.fillStyle='#e7d9b3';for(let x=-120;x<130;x+=24)for(let y=-120;y<130;y+=24){ctx.fillRect(x*scale-5,y*scale-5,10,10)}ctx.restore();
+ if(checkpointIndex<checkpoints.length){const cp=checkpoints[checkpointIndex].position;const dx=(cp.x-p.x)*.65,dz=(cp.z-p.z)*.65;ctx.strokeStyle='#ffd34e';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(90,90);ctx.lineTo(90+dx,90+dz);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffd34e';ctx.beginPath();ctx.arc(90+dx,90+dz,5,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle='#ffcf35';ctx.beginPath();ctx.moveTo(90,75);ctx.lineTo(82,98);ctx.lineTo(98,98);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 9px Arial';ctx.fillText('N',87,12)}
 let last=performance.now();function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;update(dt);
  for(const t of traffic){t.position.z+=dt*(nightMode?8:11);if(t.position.z>220)t.position.z=-220;t.position.x=t.userData.lane*5;}
+ for(const npc of pedestrians){npc.position.z+=npc.userData.dir*dt*1.15;if(npc.position.z>205)npc.position.z=-205;if(npc.position.z< -205)npc.position.z=205;npc.rotation.y=npc.userData.dir>0?Math.PI:0;}
+ const activePos=riding?(activeVehicle==='car'?car.position:bike.position):player.position;
+ if(checkpointIndex<checkpoints.length && activePos.distanceTo(checkpoints[checkpointIndex].position)<6){checkpointIndex++;updateMission();if(checkpointIndex===checkpoints.length)document.querySelector('#missionText').textContent='City tour completed!'}
  drawMap();renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));
 document.querySelector('#continuePortrait').onclick=()=>document.querySelector('#rotateNotice').style.display='none';
+const areaTag=document.createElement('div');areaTag.id='areaTag';areaTag.textContent='KANPUR REGION · DEMO DISTRICT';game.appendChild(areaTag);
 document.querySelector('#loading').style.display='none';
