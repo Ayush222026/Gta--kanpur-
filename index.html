@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Desi Bhaukaal — Real Map</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head>
+<body><header><div><b>DESI BHAUKAAL</b><small>REAL MAP • KANPUR – SHUKLAGANJ – UNNAO</small></div><span id="status">Loading map…</span></header>
+<main><aside><h1>Open World Map</h1><p>Explore real streets and roads from OpenStreetMap. Search a place to find and mark it.</p>
+<label>Search a place, college, road or market</label><div class="search"><input id="q" placeholder="e.g. IIT Kanpur, Shuklaganj market"><button id="find">Find</button></div><p id="msg"></p>
+<h2>Quick areas</h2><div class="quick"><button data-p="26.4499,80.3319,13">Kanpur</button><button data-p="26.4750,80.4000,15">Shuklaganj</button><button data-p="26.5470,80.4900,13">Unnao</button></div>
+<h2>Controls</h2><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move player marker</p><p>Drag map to explore · + / − to zoom</p><button id="locate">Use my device location</button><p class="note">Location access is optional. Allow it only if you want to show your current position.</p>
+</aside><section><div id="map"></div><div class="tag">REAL STREET DATA · OPENSTREETMAP</div></section></main>
+<footer>Map data © OpenStreetMap contributors. Early map prototype — not yet a finished 3D game.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script type="module" src="src/app.js"></script></body></html>
