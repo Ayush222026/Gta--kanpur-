@@ -29,3 +29,10 @@ This prototype uses a generated fictional block layout. It is not yet the real K
 - Simple ambient traffic vehicles moving along the demo roads
 - Day/night lighting toggle
 - HUD updates for the selected vehicle
+
+
+## V3 additions
+- Walking pedestrian NPCs in the prototype city
+- Three exploration checkpoints with a completion objective
+- Dashed GPS-style minimap guidance to the next checkpoint
+- Area label in the HUD
