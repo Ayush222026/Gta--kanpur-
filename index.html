@@ -1,35 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#101820">
-  <title>DESI BHAUKAAL — Open World Prototype</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhaukal Kanpur</title>
+<style>
+  body{margin:0;height:100vh;height:100dvh;overflow:hidden;font-family:sans-serif;color:#fff;
+    background:linear-gradient(#1b1f4a,#e8702a);text-align:center}
+  .screen{display:none;height:100%;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+  .show{display:flex}
+  h1{margin:0;font-size:40px;color:#ffd23f;text-shadow:3px 3px #000}
+  #bar{width:60%;height:18px;border:2px solid #fff;border-radius:10px;overflow:hidden}
+  #fill{width:0;height:100%;background:#ffd23f}
+  button{width:220px;padding:10px;font-size:18px;border:0;border-radius:8px;background:#000a;color:#fff}
+  #rotate{display:none;position:fixed;inset:0;background:#000;align-items:center;justify-content:center;font-size:22px}
+  @media (orientation:portrait){#rotate{display:flex}}
+</style>
 </head>
 <body>
-  <div id="rotateNotice"><div class="rotateIcon">↻</div><h2>Rotate your phone</h2><p>DESI BHAUKAAL is best played in landscape mode.</p><button id="continuePortrait">Continue anyway</button></div>
-  <div id="game">
-    <canvas id="minimap" width="180" height="180" aria-label="Minimap"></canvas>
-    <div id="brand">DESI <b>BHAUKAAL</b><small>OPEN WORLD • PROTOTYPE</small></div>
-    <div id="topRight"><div id="clock">DAY 1 · 12:00</div><div id="money">₹ 2,500</div><div id="wanted">☆ ☆ ☆ ☆ ☆</div></div>
-    <div id="mission"><span class="dot"></span><span id="missionText">Explore the city</span></div>
-    <div id="speedPanel"><strong id="speed">0</strong><span>KM/H</span><small id="vehicleLabel">ON FOOT</small></div>
-    <div id="status"><span>HEALTH</span><div class="bar"><i></i></div><span>100%</span></div>
-    <div id="joystick"><div id="stick"></div></div>
-    <div id="actions">
-      <button class="action" id="cameraBtn">CAM</button>
-      <button class="action" id="hornBtn">HORN</button>
-      <button class="action primary" id="vehicleBtn">RIDE</button>
-      <button class="action" id="jumpBtn">JUMP</button>
-    </div>
-    <div id="driveControls">
-      <button class="drive" id="brakeBtn">BRAKE</button>
-      <button class="drive accelerate" id="gasBtn">▲</button>
-    </div>
-    <div id="hint">WASD / ARROWS · E ENTER/EXIT · SPACE JUMP · DRAG TO LOOK</div>
-    <div id="loading">LOADING CITY…</div>
-  </div>
-  <script type="module" src="./src/app.js"></script>
+<div id="loading" class="screen show">
+  <h1>BHAUKAL KANPUR</h1>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="percent">0%</div>
+</div>
+
+<div id="menu" class="screen">
+  <h1>BHAUKAL KANPUR</h1>
+  <button id="new">New Game</button>
+  <button id="saved" hidden>Saved Game</button>
+  <button id="weapons">Weapons</button>
+  <div id="msg"></div>
+</div>
+
+<div id="rotate">📱 Please rotate your phone</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let p = 0;
+const timer = setInterval(() => {
+  p += 2;
+  $('fill').style.width = p + '%';
+  $('percent').textContent = p + '%';
+  if (p >= 100) {
+    clearInterval(timer);
+    $('loading').classList.remove('show');
+    $('menu').classList.add('show');
+    try { $('saved').hidden = !localStorage.getItem('bk_played'); } catch (e) {}
+  }
+}, 60);
+
+$('new').onclick = () => {
+  try { localStorage.setItem('bk_played', '1'); } catch (e) {}
+  $('saved').hidden = false;
+  $('msg').textContent = 'Game coming soon!';
+};
+$('saved').onclick = () => $('msg').textContent = 'Saved game is under development.';
+$('weapons').onclick = () => $('msg').textContent = 'Weapons list coming soon.';
+</script>
 </body>
 </html>
