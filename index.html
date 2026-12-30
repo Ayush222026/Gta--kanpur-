@@ -52,7 +52,7 @@ const timer = setInterval(() => {
 $('new').onclick = () => {
   try { localStorage.setItem('bk_played', '1'); } catch (e) {}
   $('saved').hidden = false;
-  $('msg').textContent = 'Game coming soon!';
+    location.href = 'game.html';
 };
 $('saved').onclick = () => $('msg').textContent = 'Saved game is under development.';
 $('weapons').onclick = () => $('msg').textContent = 'Weapons list coming soon.';
