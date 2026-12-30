@@ -43,20 +43,32 @@ for(let z=-200; z<200; z+=8){
   box(6,4+Math.random()*6,6,0xd9b38c,11,3,z);
 }
 
-let man, mixer, actions, current;
-new GLTFLoader().load(
-  'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Soldier.glb',
-  g => {
-    man = g.scene; scene.add(man);
-    mixer = new THREE.AnimationMixer(man);
-    actions = {};
-    g.animations.forEach(a => actions[a.name] = mixer.clipAction(a));
-    current = actions.Idle; current.play();
-    document.getElementById('info').textContent = '';
-  },
-  undefined,
-  () => document.getElementById('info').textContent = 'Character failed to load'
-);
+const info = document.getElementById('info');
+let man, mixer, idle, run, current;
+
+new GLTFLoader().load('hero.glb', g => {
+  const model = g.scene;
+  const bounds = new THREE.Box3().setFromObject(model);
+  const s = 1.8 / bounds.getSize(new THREE.Vector3()).y;
+  model.scale.multiplyScalar(s);
+  model.position.y -= bounds.min.y * s;
+  man = new THREE.Group();
+  man.add(model);
+  scene.add(man);
+
+  mixer = new THREE.AnimationMixer(model);
+  const find = word => {
+    const a = g.animations.find(c => c.name.split('|').pop().toLowerCase() === word)
+      || g.animations.find(c => c.name.toLowerCase().includes(word));
+    return a ? mixer.clipAction(a) : null;
+  };
+  idle = find('idle');
+  run = find('run') || find('walk');
+  current = idle;
+  if (current) current.play();
+  info.textContent = (idle && run) ? '' :
+    'Animations: ' + (g.animations.map(a => a.name).join(', ') || 'none');
+}, undefined, () => info.textContent = 'hero.glb failed to load');
 
 const joy = document.getElementById('joy'), knob = document.getElementById('knob');
 let x = 0, z = 0;
@@ -73,16 +85,22 @@ joy.onpointermove = e => { if (joy.hasPointerCapture(e.pointerId)) move(e); };
 joy.onpointerup = joy.onpointercancel = () => { x = z = 0; knob.style.transform = ''; };
 
 const clock = new THREE.Clock();
+camera.position.set(0, 3.5, 6);
+camera.lookAt(0, 1.2, 0);
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (man) {
     const moving = Math.hypot(x,z) > 0.1;
-    const next = moving ? actions.Run : actions.Idle;
-    if (next !== current) { current.fadeOut(0.2); next.reset().fadeIn(0.2).play(); current = next; }
+    const next = moving ? run : idle;
+    if (next !== current) {
+      if (current) current.fadeOut(0.2);
+      if (next) next.reset().fadeIn(0.2).play();
+      current = next;
+    }
     if (moving) {
       man.position.x = THREE.MathUtils.clamp(man.position.x + x*6*dt, -7, 7);
       man.position.z = THREE.MathUtils.clamp(man.position.z + z*6*dt, -190, 190);
-      man.rotation.y = Math.atan2(x,z) + Math.PI;
+      man.rotation.y = Math.atan2(x,z);
     }
     mixer.update(dt);
     camera.position.set(man.position.x, 3.5, man.position.z + 6);
