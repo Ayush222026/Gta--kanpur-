@@ -8,7 +8,7 @@
   body{margin:0;overflow:hidden;touch-action:none;font-family:sans-serif}
   #joy{position:fixed;left:30px;bottom:30px;width:110px;height:110px;border-radius:50%;background:#0006;touch-action:none}
   #knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#fff;pointer-events:none}
-  #info{position:fixed;top:10px;left:10px;color:#000}
+  #info{position:fixed;top:10px;left:10px;right:10px;color:#000;word-break:break-word}
 </style>
 <script type="importmap">
 {"imports":{
@@ -22,6 +22,8 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -44,22 +46,24 @@ for(let z=-200; z<200; z+=8){
 }
 
 const info = document.getElementById('info');
-let man, mixer, idle, run, current;
+const man = new THREE.Group();
+scene.add(man);
+let mixer, idle, run, current;
 
-new GLTFLoader().load('hero.glb', g => {
+const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
+
+loader.load('hero.glb', g => {
   const model = g.scene;
   const bounds = new THREE.Box3().setFromObject(model);
   const s = 1.8 / bounds.getSize(new THREE.Vector3()).y;
   model.scale.multiplyScalar(s);
   model.position.y -= bounds.min.y * s;
-  man = new THREE.Group();
   man.add(model);
-  scene.add(man);
 
   mixer = new THREE.AnimationMixer(model);
   const find = word => {
-    const a = g.animations.find(c => c.name.split('|').pop().toLowerCase() === word)
-      || g.animations.find(c => c.name.toLowerCase().includes(word));
+    const a = g.animations.find(c => c.name.toLowerCase().includes(word));
     return a ? mixer.clipAction(a) : null;
   };
   idle = find('idle');
@@ -68,7 +72,8 @@ new GLTFLoader().load('hero.glb', g => {
   if (current) current.play();
   info.textContent = (idle && run) ? '' :
     'Animations: ' + (g.animations.map(a => a.name).join(', ') || 'none');
-}, undefined, () => info.textContent = 'hero.glb failed to load');
+}, p => info.textContent = 'Loading ' + (p.loaded/1048576).toFixed(1) + ' MB',
+e => info.textContent = 'Error: ' + (e.message || e));
 
 const joy = document.getElementById('joy'), knob = document.getElementById('knob');
 let x = 0, z = 0;
@@ -85,27 +90,25 @@ joy.onpointermove = e => { if (joy.hasPointerCapture(e.pointerId)) move(e); };
 joy.onpointerup = joy.onpointercancel = () => { x = z = 0; knob.style.transform = ''; };
 
 const clock = new THREE.Clock();
-camera.position.set(0, 3.5, 6);
-camera.lookAt(0, 1.2, 0);
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
-  if (man) {
-    const moving = Math.hypot(x,z) > 0.1;
+  const moving = Math.hypot(x,z) > 0.1;
+  if (moving) {
+    man.position.x = THREE.MathUtils.clamp(man.position.x + x*6*dt, -7, 7);
+    man.position.z = THREE.MathUtils.clamp(man.position.z + z*6*dt, -190, 190);
+    man.rotation.y = Math.atan2(x,z);
+  }
+  if (mixer) {
     const next = moving ? run : idle;
     if (next !== current) {
       if (current) current.fadeOut(0.2);
       if (next) next.reset().fadeIn(0.2).play();
       current = next;
     }
-    if (moving) {
-      man.position.x = THREE.MathUtils.clamp(man.position.x + x*6*dt, -7, 7);
-      man.position.z = THREE.MathUtils.clamp(man.position.z + z*6*dt, -190, 190);
-      man.rotation.y = Math.atan2(x,z);
-    }
     mixer.update(dt);
-    camera.position.set(man.position.x, 3.5, man.position.z + 6);
-    camera.lookAt(man.position.x, 1.2, man.position.z);
   }
+  camera.position.set(man.position.x, 3.5, man.position.z + 6);
+  camera.lookAt(man.position.x, 1.2, man.position.z);
   renderer.render(scene, camera);
 });
 addEventListener('resize', () => {
