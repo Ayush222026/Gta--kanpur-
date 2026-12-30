@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhaukal Kanpur</title>
+<style>
+  body{margin:0;height:100vh;height:100dvh;overflow:hidden;font-family:sans-serif;color:#fff;
+    background:linear-gradient(#1b1f4a,#e8702a);text-align:center}
+  .screen{display:none;height:100%;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+  .show{display:flex}
+  h1{margin:0;font-size:40px;color:#ffd23f;text-shadow:3px 3px #000}
+  #bar{width:60%;height:18px;border:2px solid #fff;border-radius:10px;overflow:hidden}
+  #fill{width:0;height:100%;background:#ffd23f}
+  button{width:220px;padding:10px;font-size:18px;border:0;border-radius:8px;background:#000a;color:#fff}
+  #rotate{display:none;position:fixed;inset:0;background:#000;align-items:center;justify-content:center;font-size:22px}
+  @media (orientation:portrait){#rotate{display:flex}}
+</style>
+</head>
+<body>
+<div id="loading" class="screen show">
+  <h1>BHAUKAL KANPUR</h1>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="percent">0%</div>
+</div>
+
+<div id="menu" class="screen">
+  <h1>BHAUKAL KANPUR</h1>
+  <button id="new">New Game</button>
+  <button id="saved" hidden>Saved Game</button>
+  <button id="weapons">Weapons</button>
+  <div id="msg"></div>
+</div>
+
+<div id="rotate">📱 Please rotate your phone</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let p = 0;
+const timer = setInterval(() => {
+  p += 2;
+  $('fill').style.width = p + '%';
+  $('percent').textContent = p + '%';
+  if (p >= 100) {
+    clearInterval(timer);
+    $('loading').classList.remove('show');
+    $('menu').classList.add('show');
+    try { $('saved').hidden = !localStorage.getItem('bk_played'); } catch (e) {}
+  }
+}, 60);
+
+$('new').onclick = () => {
+  try { localStorage.setItem('bk_played', '1'); } catch (e) {}
+  $('saved').hidden = false;
+  $('msg').textContent = 'Game coming soon!';
+};
+$('saved').onclick = () => $('msg').textContent = 'Saved game is under development.';
+$('weapons').onclick = () => $('msg').textContent = 'Weapons list coming soon.';
+</script>
+</body>
+</html>
